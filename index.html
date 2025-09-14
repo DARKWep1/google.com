@@ -1,0 +1,262 @@
+<!--
+لعبة مطبخ بسيطة تفاعلية (صفحة HTML واحدة)
+الوصف: لعبة عربية ممتعة حيث تظهر أسماك، تلتقطها، تجمع مع أرز وبيضة لتحضير أطباق والحصول على نقاط.
+حفظ: يتم حفظ أفضل نتيجة في localStorage.
+كيفية الاستخدام: احفظ هذا الملف باسم kitchen_game.html وافتحه في المتصفح.
+--> <!doctype html>
+
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>لعبة مطبخ إبراهيم</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#16a34a;--muted:#9ca3af}
+    *{box-sizing:border-box;font-family: 'Segoe UI', Tahoma, Arial, sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#071022 0%, #0f1724 100%);color:#e6eef8;display:flex;align-items:center;justify-content:center;height:100vh}
+    .wrap{width:980px;max-width:96%;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:16px;padding:18px;box-shadow:0 8px 30px rgba(2,6,23,0.7)}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:20px}
+    .controls{display:flex;gap:8px;align-items:center}
+    button{background:var(--accent);border:none;padding:8px 12px;border-radius:10px;color:white;font-weight:600;cursor:pointer}
+    .board{display:grid;grid-template-columns:1fr 320px;gap:14px;margin-top:16px}
+    .game{background:rgba(255,255,255,0.02);border-radius:12px;min-height:420px;padding:12px;position:relative;overflow:hidden}
+    .hud{display:flex;gap:8px;align-items:center}
+    .stat{background:rgba(255,255,255,0.03);padding:8px;border-radius:10px}
+    .panel{background:var(--card);padding:12px;border-radius:12px;height:420px}
+    .inventory{display:flex;flex-direction:column;gap:8px}
+    .item{display:flex;justify-content:space-between;padding:8px;background:rgba(255,255,255,0.02);border-radius:8px}
+    .fish{position:absolute;user-select:none;cursor:pointer;transition:transform 0.15s}
+    .fish:hover{transform:scale(1.08)}
+    .taste{position:absolute;pointer-events:none;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px)}
+    footer{margin-top:14px;text-align:center;color:var(--muted);font-size:13px}
+    .big{font-size:28px;font-weight:700}
+    .muted{color:var(--muted)}
+    .actions{display:flex;flex-wrap:wrap;gap:8px}
+    input[type=range]{width:140px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>لعبة مطبخ إبراهيم 🍣🐟</h1>
+        <div class="muted">التقط الأسماك، اجمع المكونات، واعمل أطباق تكسب نقاط!</div>
+      </div>
+      <div class="controls">
+        <div class="stat">المستوى: <span id="level">1</span></div>
+        <div class="stat">النتيجة: <span id="score" class="big">0</span></div>
+        <button id="startBtn">ابدأ/إعادة تشغيل</button>
+      </div>
+    </header><div class="board">
+  <div class="game" id="gameArea" aria-label="منطقة اللعب">
+    <!-- الأسماك ستظهر هنا -->
+    <div id="floating" class="taste" style="display:none"></div>
+  </div>
+
+  <aside class="panel">
+    <div class="hud" style="justify-content:space-between;align-items:center">
+      <div class="muted">المخزون</div>
+      <div class="muted">أعلى نتيجة: <span id="high">0</span></div>
+    </div>
+    <div class="inventory" style="margin-top:10px">
+      <div class="item">أسماك: <span id="fishCount">0</span></div>
+      <div class="item">أرز: <span id="riceCount">0</span></div>
+      <div class="item">بيض: <span id="eggCount">0</span></div>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="muted">اصنع طبق:</div>
+      <div class="actions" style="margin-top:8px">
+        <button id="makeSushi">سوشي (1 سمك + 1 أرز)</button>
+        <button id="makeOmlet">عجة سمك (1 سمك + 1 بيض)</button>
+        <button id="makeChef">طبق الشيف (2 سمك + 1 أرز + 1 بيض)</button>
+      </div>
+    </div>
+
+    <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)">
+    <div>
+      <div class="muted">إعدادات:</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+        <label class="muted">سرعة الظهور</label>
+        <input id="spawnSpeed" type="range" min="400" max="2200" step="100" value="1200">
+      </div>
+      <div style="margin-top:8px" class="muted">(خفض القيمة يزيد من سرعة الظهور)</div>
+    </div>
+
+  </aside>
+</div>
+
+<footer>صنع ببساطة من أجل إبراهيم — لو عايز أحوله لملف APK أو أضيف أصوات أرسللي طلب :)</footer>
+
+  </div><script>
+  // عناصر DOM
+  const game = document.getElementById('gameArea');
+  const startBtn = document.getElementById('startBtn');
+  const scoreEl = document.getElementById('score');
+  const levelEl = document.getElementById('level');
+  const fishCountEl = document.getElementById('fishCount');
+  const riceCountEl = document.getElementById('riceCount');
+  const eggCountEl = document.getElementById('eggCount');
+  const highEl = document.getElementById('high');
+  const spawnSpeedInput = document.getElementById('spawnSpeed');
+
+  // حالة اللعبة
+  let score = 0; let level = 1; let running = false; let spawnTimer = null;
+  let counts = {fish:0, rice:0, egg:0};
+  let high = localStorage.getItem('kitchen_high') || 0; highEl.textContent = high;
+
+  // أصوات بسيطة باستخدام WebAudio
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  function beep(freq, time=0.05){
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type='sine'; o.frequency.value=freq; g.gain.value=0.05;
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + time);
+  }
+
+  function rand(min,max){return Math.random()*(max-min)+min}
+
+  function spawnFish(){
+    const f = document.createElement('img');
+    f.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(makeFishSVG());
+    f.className = 'fish';
+    const size = Math.floor(rand(48,92));
+    f.style.width = size + 'px';
+    const y = rand(10, game.clientHeight - size - 10);
+    const fromLeft = Math.random() > 0.5;
+    f.style.top = y + 'px';
+    f.dataset.value = Math.random()>0.85 ? 'rare' : 'normal';
+    f.style[ fromLeft ? 'left' : 'right'] = (fromLeft? -size: -size) + 'px';
+    game.appendChild(f);
+
+    // حركة افقية
+    const distance = game.clientWidth + size*2;
+    const duration = rand(6000,12000) - level*300; // يتسارع مع المستوى
+    const start = performance.now();
+    function animate(now){
+      const t = (now - start)/duration;
+      if(t>=1){ f.remove(); return; }
+      const x = t * distance;
+      if(fromLeft) f.style.left = (x - size) + 'px'; else f.style.right = (x - size) + 'px';
+      requestAnimationFrame(animate);
+    }
+    requestAnimationFrame(animate);
+
+    f.addEventListener('click', ()=>{
+      collectFish(f);
+    });
+
+    // اختفاء آمن بعد وقت
+    setTimeout(()=>{ if(document.body.contains(f)) f.remove(); }, duration + 200);
+  }
+
+  function makeFishSVG(){
+    // SVG صغير ملون يضع نوع السمك نادراً
+    const colors = ['#38bdf8','#60a5fa','#34d399','#f472b6','#f59e0b'];
+    const c = colors[Math.floor(Math.random()*colors.length)];
+    return `
+    <svg xmlns='http://www.w3.org/2000/svg' width='120' height='60' viewBox='0 0 120 60'>
+      <g transform='translate(0,0)'>
+        <ellipse cx='48' cy='30' rx='36' ry='18' fill='${c}' />
+        <polygon points='84,30 108,18 108,42' fill='${c}' />
+        <circle cx='36' cy='24' r='4' fill='#06121b' />
+      </g>
+    </svg>`;
+  }
+
+  function collectFish(el){
+    const rare = el.dataset.value === 'rare';
+    counts.fish += rare ? 2 : 1;
+    fishCountEl.textContent = counts.fish;
+    showFloating(el.getBoundingClientRect(), rare ? '+2 سمك (نادر)' : '+1 سمك');
+    beep(650);
+    el.remove();
+    // مكافأة نقاط بسيطة
+    score += rare ? 15 : 6;
+    updateScore();
+  }
+
+  function showFloating(rect, text){
+    const node = document.getElementById('floating');
+    node.style.display = 'block';
+    node.textContent = text;
+    node.style.left = (rect.left + rect.width/2) + 'px';
+    node.style.top = (rect.top - 24) + 'px';
+    setTimeout(()=>{ node.style.display='none'; },800);
+  }
+
+  function updateScore(){
+    scoreEl.textContent = score;
+    // تقدم مستوى كل 200 نقطة
+    const newLevel = Math.floor(score / 200) + 1;
+    if(newLevel !== level){ level = newLevel; levelEl.textContent = level; beep(900); }
+    // حفظ أعلى نتيجة
+    if(score > high){ high = score; highEl.textContent = high; localStorage.setItem('kitchen_high', high); }
+  }
+
+  // صنع أطباق
+  function makeDish(type){
+    if(type==='sushi'){
+      if(counts.fish>=1 && counts.rice>=1){ counts.fish--; counts.rice--; score += 35; beep(800); showToast('عملت سوشي +35'); }
+      else showToast('لا توجد مكونات كافية للسوشي');
+    } else if(type==='omlet'){
+      if(counts.fish>=1 && counts.egg>=1){ counts.fish--; counts.egg--; score += 30; beep(720); showToast('عملت عجة سمك +30'); }
+      else showToast('لا توجد مكونات كافية للعجة');
+    } else if(type==='chef'){
+      if(counts.fish>=2 && counts.rice>=1 && counts.egg>=1){ counts.fish-=2; counts.rice--; counts.egg--; score += 85; beep(1000); showToast('طبق الشيف +85'); }
+      else showToast('مكونات طبق الشيف غير كافية');
+    }
+    updateInventory(); updateScore();
+  }
+
+  function showToast(txt){
+    const t = document.createElement('div'); t.className='taste'; t.textContent = txt; document.body.appendChild(t);
+    t.style.left = (window.innerWidth/2 - 60) + 'px'; t.style.top = '18px';
+    setTimeout(()=> t.remove(),1200);
+  }
+
+  function updateInventory(){ fishCountEl.textContent = counts.fish; riceCountEl.textContent = counts.rice; eggCountEl.textContent = counts.egg; }
+
+  // تنفيذ اللعبة
+  function startGame(){
+    if(running) stopGame();
+    running = true; score = 0; level = 1; counts = {fish:0, rice:0, egg:0}; updateInventory(); updateScore(); levelEl.textContent = level;
+    spawnLoop();
+    // تزويد أرز وبيض أولي
+    counts.rice = 2; counts.egg = 1; updateInventory();
+  }
+  function stopGame(){ running = false; clearInterval(spawnTimer); spawnTimer=null; }
+
+  function spawnLoop(){
+    const interval = parseInt(spawnSpeedInput.value);
+    if(spawnTimer) clearInterval(spawnTimer);
+    spawnTimer = setInterval(()=>{
+      // احتمال لظهور أنواع أخرى: أرز أو بيض
+      const r = Math.random();
+      if(r < 0.12){ // يظهر أرز
+        counts.rice++; updateInventory(); showToast('+1 أرز'); beep(520);
+      } else if(r < 0.22){ counts.egg++; updateInventory(); showToast('+1 بيض'); beep(460); }
+      else spawnFish();
+    }, interval - (level-1)*80);
+  }
+
+  // أزرار صنع الأطباق
+  document.getElementById('makeSushi').addEventListener('click', ()=>makeDish('sushi'));
+  document.getElementById('makeOmlet').addEventListener('click', ()=>makeDish('omlet'));
+  document.getElementById('makeChef').addEventListener('click', ()=>makeDish('chef'));
+
+  startBtn.addEventListener('click', ()=>{ if(!running) startGame(); else { if(confirm('إعادة تشغيل اللعبة؟')) startGame(); }});
+
+  spawnSpeedInput.addEventListener('input', ()=>{ if(running) spawnLoop(); });
+
+  // تجربة بسيطة: إظهار نقاط عند الضغط على المساحة الفارغة
+  game.addEventListener('click', (e)=>{
+    if(e.target===game){ // كل نقرة تمنح نقطة صغيرة
+      score += 1; updateScore(); beep(350);
+    }
+  });
+
+  // توجيه: اضغط ابدأ للعب
+</script></body>
+</html>
