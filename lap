@@ -1,0 +1,529 @@
+<!DOCTYPE html><html lang="ar" dir="rtl">  <head>  
+<meta charset="utf-8" />  
+<meta name="viewport" content="width=device-width,initial-scale=1" />  
+<title>مغامرة المومياء — 50 مرحلة (معدلة)</title>  
+<style>  
+:root{  
+  --bg-top:#f5c54a; --bg-bot:#a67c52;  
+  --panel:#fff; --muted:#6b6b6b; --accent:#3f6b3f; --accent2:#8a633c;  
+  --good:#2ea44f; --bad:#d9534f;  
+  --glass: rgba(255,255,255,0.94);  
+  --highlight:#ffd54a;  
+  --yellow:#f5c54a;  
+}  
+*{box-sizing:border-box}  
+html,body{height:100%;margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(180deg,var(--bg-top),var(--bg-bot));-webkit-font-smoothing:antialiased}  
+.container{max-width:1200px;margin:12px auto; padding:12px; display:flex; gap:18px; justify-content:center; align-items:flex-start}  
+.side{width:300px; min-width:260px; border-radius:14px; padding:12px; background:linear-gradient(180deg,#fff,#fbf9f6); box-shadow:0 20px 60px rgba(0,0,0,0.18);text-align:center;}  
+.side img{width:100%; border-radius:10px; box-shadow:0 12px 36px rgba(0,0,0,0.2)}  
+.side h4{margin:8px 0 6px 0}  
+.phone{flex:1; border-radius:14px; overflow:hidden; background:var(--panel); box-shadow:0 30px 80px rgba(0,0,0,0.35); display:flex; flex-direction:column; min-height:760px;}  
+.header{background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center}  
+.brand{font-weight:900;font-size:18px}  
+.top-right{display:flex;gap:8px;align-items:center}  
+.coin-badge{background:rgba(255,255,255,0.12);padding:6px 10px;border-radius:999px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px}  
+.coin-emoji{font-size:18px}  
+main{padding:14px; flex:1; position:relative; overflow:auto}  
+.screen{display:none}  
+.screen.active{display:block}  
+.card{background:var(--glass);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.06);text-align:right}  
+.field{margin:8px 0}  
+.input{width:95%;padding:10px;border-radius:10px;border:1px solid #ddd;text-align:center;font-size:15px}  
+.btn{background:var(--accent2);color:#fff;border:none;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,0.12);transition:transform .12s}  
+.btn:active{transform:translateY(1px)}  
+.btn.secondary{background:#fff;color:var(--accent2);border:1px solid rgba(0,0,0,0.06)}  
+.hint{color:var(--muted);font-size:13px;margin-top:6px}  
+.letters-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}  
+.letter-btn{background:linear-gradient(180deg,#fff,#fbfbfb);border-radius:8px;padding:10px;border:1px solid rgba(0,0,0,0.06);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;transition:transform .12s,box-shadow .12s}  
+.letter-btn:hover{transform:scale(1.03);box-shadow:0 10px 24px rgba(0,0,0,0.08)}  
+.letter-symbol{font-size:28px}  
+.letter-meaning{font-size:15px;color:var(--muted);margin-top:6px}  
+.slots{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}  
+.slot{min-width:44px;min-height:52px;padding:6px;border-radius:10px;background:#fff;border:2px dashed rgba(0,0,0,0.06);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#222}  
+.controls{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}  
+.msg{margin-top:10px;font-weight:800;min-height:28px;color:#222}  
+.meta-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}  
+.timer-box{background:#fff;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);font-weight:800;color:#111}  
+.promo-small{position:absolute; left:12px; top:160px; width:78px; height:78px; border-radius:10px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,0.28); cursor:pointer; display:none}  
+.promo-small img{width:100%; height:100%; object-fit:cover}  
+.promo-small.pulse{animation:promoPulse 1.8s infinite}  
+@keyframes promoPulse{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}  
+.modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.45); z-index:200}  
+.modal .card{width:92%; max-width:520px; text-align:right}  
+.withdraw-option{padding:10px 12px;border-radius:10px;border:1px solid #eee;background:#fff;cursor:pointer}  
+.withdraw-option.active{background:var(--highlight); border-color:rgba(0,0,0,0.08)}  
+.big-overlay{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; z-index:70; pointer-events:none}  
+.big-num{font-size:140px;font-weight:900;color:rgba(255,255,255,0.98); text-shadow:0 14px 40px rgba(0,0,0,0.55); transform:scale(.9); opacity:0}  
+.big-show{animation:bigPop .75s ease-in-out forwards}  
+@keyframes bigPop{0%{transform:scale(.6);opacity:0}30%{transform:scale(1.08);opacity:1}100%{transform:scale(.9);opacity:0}}  
+@media(max-width:1100px){ .container{flex-direction:column;align-items:center} .side{order:2} .phone{order:1} .letters-grid{grid-template-columns:repeat(4,1fr)} .big-num{font-size:96px} }  
+</style>  
+</head>  
+<body>  
+<div class="container">  
+  <div class="side" aria-hidden="false">  
+    <h4>هدية الرمز (مخفية)</h4>  
+    <img id="sideImage" src="https://i.ibb.co/CpbwZcFK/1759350815789.webp" alt="هدية خاصة" />  
+    <p style="color:#444;margin-top:8px">اضغط "أدخل الرمز" (مخفي) — الرمز سري. استخدم Ctrl+Shift+K لفتحه. يعطي 10 🟢 و 1000 جنيه عند الاستخدام مرة واحدة لكل حساب.</p>  
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:10px">  
+      <button id="enterCodeBtn" class="btn" style="display:none">أدخل الرمز</button>  
+      <button id="sideWithdrawBtn" class="btn secondary">سحب أخضر سريع</button>  
+    </div>  
+    <hr style="margin:12px 0">  
+    <div style="font-size:13px;color:var(--muted)">الصورة الثانية (150) تظهر عند المستوى 10 وتمنح 150 🟢 بعد إرسال طلب الصداقة — تظل متاحة حتى لو اللعبة متوقفة.</div>  
+  </div>  <div class="phone" role="application" aria-label="لعبة المومياء">  
+    <div class="header">  
+      <div class="brand">مغامرة المومياء — 50 مرحلة فرعونية</div>  
+      <div class="top-right">  
+        <div id="yellowCoinBtn" class="coin-badge" title="رصيد العملة الصفراء">  
+          <span class="coin-emoji">🟡</span><span id="yellowCount">0</span>  
+        </div>  
+        <div id="greenCoinBtn" class="coin-badge" title="رصيد العملة الخضراء">  
+          <span class="coin-emoji">🟢</span><span id="greenCount">0</span>  
+        </div>  
+        <div class="coin-badge" title="رصيد الجنيه">  
+          <strong>جنيه</strong>&nbsp;<span id="egpBalance">0</span>  
+        </div>  
+      </div>  
+    </div>  
+  <main>  
+  <section id="loginScreen" class="screen active">  
+    <div class="card">  
+      <h2>تسجيل / دخول</h2>  
+      <p class="hint">استخدم أي عدد حسابات — سيتم حفظ الأرصدة والتقدم لكل حساب على المتصفح.</p>  
+      <div class="field"><input id="nameInput" class="input" placeholder="الاسم" /></div>  
+      <div class="field"><input id="emailInput" class="input" placeholder="الإيميل (مثال: you@gmail.com)" /></div>  
+      <div class="field"><input id="pinInput" class="input" placeholder="الرمز السري (PIN)" type="password" /></div>  
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">  
+        <button id="registerBtn" class="btn">تسجيل</button>  
+        <button id="loginBtn" class="btn secondary">دخول</button>  
+        <button id="logoutBtn" class="btn secondary" style="display:none">خروج</button>  
+      </div>  
+      <div id="loginMsg" class="hint" style="color:var(--bad); margin-top:8px"></div>  
+      <div style="margin-top:12px;color:var(--muted);font-size:13px">  
+        الحسابات المحفوظة: <span id="accountsCount">0</span>  
+      </div>  
+    </div>  
+  </section>  <section id="startScreen" class="screen">  
+    <div class="card">  
+      <h2>الصفحة الرئيسية</h2>  
+      <p class="hint">اضغط ابدأ للبدء — إجمالي المراحل: 50 — كل كلمة صحيحة: +1250 🟡 و +10 🟢</p>  
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">  
+        <button id="startBtn" class="btn">▶️ ابدأ العب</button>  
+        <button id="lettersListBtn" class="btn secondary">📜 قائمة الحروف</button>  
+      </div>  
+      <div style="margin-top:12px;color:var(--muted)">  
+        🏆 المستوى: <strong id="levelText">1</strong> — ⭐ أعلى رصيد أصفر: <strong id="highYellow">0</strong>  
+      </div>  
+    </div>  
+  </section>  <section id="gameScreen" class="screen" style="position:relative">  
+    <div class="card">  
+      <div style="display:flex;justify-content:space-between;align-items:center">  
+        <div style="text-align:right">  
+          <div style="font-weight:900">الكلمة المطلوبة</div>  
+          <div id="targetWord" style="font-size:22px;margin-top:8px;color:#222">---</div>  
+        </div>  
+        <div>  
+          <div class="timer-box">⏳ متبقي: <strong id="timeLeft">60</strong>s</div>  
+        </div>  
+      </div><div class="slots" id="slots" aria-live="polite"></div>  
+  <div id="letterMessage" class="msg"></div>    <div class="letters-grid" id="lettersGrid" aria-hidden="false"></div>    <div class="controls">  
+    <button id="clearBtn" class="btn secondary">مسح</button>  
+    <button id="submitBtn" class="btn">تحقق</button>  
+    <button id="hintBtn" class="btn secondary">💡 تلميح (-5 🟡)</button>  
+    <button id="toHomeBtn" class="btn secondary">🔙 الرئيسية</button>  
+    <button id="logoutGameBtn" class="btn secondary" style="display:none">تسجيل خروج</button>  
+  </div>    <div id="gameMsg" class="msg" style="min-height:28px;margin-top:8px"></div>  
+</div>  <div id="promoSmall" class="promo-small" title="مكافأة مستوى"></div>  
+<div id="bigOverlay" class="big-overlay" style="display:none">  
+  <div id="bigNum" class="big-num">10</div>  
+</div>    </section>  
+</main>  </div>  
+</div>  
+<div id="modal" class="modal" aria-hidden="true"><div class="card" id="modalCard"></div></div><!-- sounds --><audio id="sndClick" src="https://www.soundjay.com/buttons/sounds/button-16.mp3" preload="auto"></audio> <audio id="sndOk" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" preload="auto"></audio> <audio id="sndFail" src="https://www.soundjay.com/misc/sounds/fail-buzzer-02.mp3" preload="auto"></audio> <audio id="sndTick" src="https://www.soundjay.com/buttons/sounds/button-09.mp3" preload="auto"></audio> <audio id="sndUrgent" src="https://www.soundjay.com/buttons/sounds/button-10.mp3" preload="auto"></audio>  <script>  
+/* ========================= بيانات الكلمات (50) — فرعونية مترجمة للعربية ========================= */  
+const WORDS = [  
+  "نهر","نيل","مصر","شمس","قلب","ملك","مومياء","قبر","زقاق","معبد",  
+  "كنز","ذهب","تمثال","فرعون","عرش","رمال","صحراء","قصر","نجم","قمر",  
+  "قلم","كتاب","مدرسة","معبدين","ختم","لفيف","نخلة","قارب","جبل","بحر",  
+  "شجرة","عين","طريق","سوق","حديقة","باب","نافذة","جسر","سرير","كرسي",  
+  "طبيب","شاي","صقر","مدينة","قصرين","صندوق","ذكرى","مفتاح","قلمون","نور"  
+]; // 50 كلمة  
+  
+const LETTERS = {  
+  "ا":"𓄿","ب":"𓃀","ت":"𓏏","ث":"𓆼","ج":"𓆓","ح":"𓎛",  
+  "خ":"𓐍","د":"𓆓","ذ":"𓂧","ر":"𓂋","ز":"𓋒","س":"𓋴",  
+  "ش":"𓈚","ص":"𓊃","ض":"𓂝","ط":"𓏤","ظ":"𓐍","ع":"𓂝",  
+  "غ":"𓐐","ف":"𓆑","ق":"𓈎","ك":"𓎡","ل":"𓃭","م":"𓅓",  
+  "ن":"𓈖","ه":"𓉔","و":"𓅱","ي":"𓇋","ء":"𓂻","ى":"𓂝","ة":"𓏲"  
+};  
+  
+/* ========================= حالة الحساب واللعبة ========================= */  
+let accounts = {}; // keyed by email -> {name,email,pin,yellow,green,progress,usedPromoA,usedPromoB}  
+let current = null;  
+let yellow = 0; // 🟡  
+let green = 0;  // 🟢  
+let egpShown = 0; // displayed egp  
+let transactions = [];  
+let level = 1;  
+let highYellow = 0;  
+let wordIndex = 0;  
+let currentWord = "";  
+let currentSlots = [];  
+let currentIndex = 0;  
+let completed = 0;  
+  
+/* timer */  
+const TIME_PER_WORD = 60;  
+let timeLeft = TIME_PER_WORD;  
+let timerId = null;  
+let bigTimer = null;  
+  
+/* conversion: 5000 yellow = 5 EGP -> 1 EGP = 1000 yellow */  
+const YELLOW_PER_EGP = 1000; // 5000/5 = 1000  
+  
+const $ = id => document.getElementById(id);  
+const play = el => { try{ el.currentTime = 0; el.play(); }catch(e){} };  
+  
+/* ========================= التخزين المحلي ========================= */  
+function loadAll(){  
+  try{ const raw = localStorage.getItem('mummy_accounts_full_v1'); if(raw) accounts = JSON.parse(raw); }catch(e){ accounts = {}; }  
+  try{ const cur = localStorage.getItem('mummy_current_full_v1'); if(cur) current = cur; }catch(e){ current = null; }  
+  if(current && accounts[current]){ ({yellow,green,egpShown,transactions,level,highYellow,wordIndex,completed} = loadAccountData(current)); } else { transactions = []; }  
+  renderAccountsCount(); updateTop();  
+}  
+function saveAll(){ try{ localStorage.setItem('mummy_accounts_full_v1', JSON.stringify(accounts)); }catch(e){} if(current) localStorage.setItem('mummy_current_full_v1', current); }  
+function loadAccountData(email){ const a = accounts[email] || {}; return { yellow: a.yellow||0, green: a.green||0, egpShown: a.egpShown||0, transactions: a.transactions||[], level: a.level||1, highYellow: a.highYellow||0, wordIndex: a.wordIndex||0, completed: a.completed||0 }; }  
+function saveCurrentAccountState(){ if(!current) return; const acc = accounts[current]; acc.yellow = yellow; acc.green = green; acc.egpShown = egpShown; acc.transactions = transactions; acc.level = level; acc.highYellow = highYellow; acc.wordIndex = wordIndex; acc.completed = completed; saveAll(); }  
+  
+/* ========================= واجهة الحساب (تسجيل/دخول/خروج) ========================= */  
+function renderAccountsCount(){ $('accountsCount').innerText = Object.keys(accounts).length; }  
+  
+$('registerBtn').addEventListener('click', ()=>{  
+  const name = $('nameInput').value.trim();  
+  const email = $('emailInput').value.trim();  
+  const pin = $('pinInput').value.trim();  
+  if(!name || !email || !pin){ $('loginMsg').innerText = 'ادخل الاسم والايميل والرمز'; return; }  
+  if(!email.includes('@')){ $('loginMsg').innerText = 'ادخل ايميل صحيح'; return; }  
+  if(!email.endsWith('@gmail.com')){ $('loginMsg').innerText = 'الإيميل يجب أن ينتهي بـ @gmail.com'; return; }  
+  if(accounts[email]){ $('loginMsg').innerText = 'هذا الايميل مسجل مسبقاً — سجل دخول'; return; }  
+  accounts[email] = { name, email, pin, yellow:0, green:0, egpShown:0, transactions:[], level:1, highYellow:0, wordIndex:0, completed:0, usedPromoA:false, usedPromoB:false };  
+  saveAll();  
+  $('loginMsg').innerText = '✅ تم التسجيل — تم تسجيل الدخول تلقائياً';  
+  loginEmail(email, pin);  
+});  
+  
+$('loginBtn').addEventListener('click', ()=>{  
+  const emailOrName = $('nameInput').value.trim();  
+  const emailField = $('emailInput').value.trim();  
+  const pin = $('pinInput').value.trim();  
+  const cred = emailField || emailOrName;  
+  if(!cred || !pin){ $('loginMsg').innerText = 'ادخل الايميل/الاسم والرمز'; return; }  
+  let found = null;  
+  if(accounts[cred]) found = accounts[cred];  
+  else { for(const e of Object.keys(accounts)){ if(accounts[e].name === cred) { found = accounts[e]; break; } } }  
+  if(!found || found.pin !== pin){ $('loginMsg').innerText = 'بيانات غير صحيحة'; return; }  
+  loginEmail(found.email, pin);  
+});  
+  
+function loginEmail(email, pin){  
+  current = email; localStorage.setItem('mummy_current_full_v1', current);  
+  const a = accounts[email];  
+  yellow = a.yellow||0; green = a.green||0; egpShown = a.egpShown||0; transactions = a.transactions || []; level = a.level || 1; highYellow = a.highYellow || 0; wordIndex = a.wordIndex || 0; completed = a.completed || 0;  
+  $('loginMsg').innerText = '';  
+  $('logoutBtn').style.display = 'inline-block';  
+  $('logoutGameBtn').style.display = 'inline-block';  
+  updateTop(); showScreen('startScreen'); renderAccountsCount();  
+}  
+  
+$('logoutBtn').addEventListener('click', ()=> doLogout());  
+$('logoutGameBtn').addEventListener('click', ()=> doLogout());  
+function doLogout(){ saveCurrentAccountState(); current = null; localStorage.removeItem('mummy_current_full_v1'); $('logoutBtn').style.display = 'none'; $('logoutGameBtn').style.display = 'none'; yellow = 0; green = 0; egpShown = 0; transactions = []; level = 1; highYellow = 0; wordIndex = 0; completed = 0; updateTop(); showScreen('loginScreen'); }  
+  
+loadAll();  
+if(current && accounts[current]) { $('logoutBtn').style.display = 'inline-block'; $('logoutGameBtn').style.display = 'inline-block'; }  
+  
+function updateTop(){  
+  $('yellowCount').innerText = formatNum(yellow);  
+  $('greenCount').innerText = formatNum(green);  
+  $('egpBalance').innerText = formatEGP(egpShown);  
+  $('levelText').innerText = level;  
+  $('highYellow').innerText = formatNum(highYellow);  
+  saveCurrentAccountState();  
+}  
+function formatNum(n){ return (Number(n)||0).toLocaleString('en-US'); }  
+function formatEGP(n){ return Number(n||0).toFixed(2); }  
+  
+/* ========================= رندر الحروف واللوحة ========================= */  
+function renderLetters(){  
+  const grid = $('lettersGrid'); grid.innerHTML = '';  
+  for(const [ch, hiero] of Object.entries(LETTERS)){  
+    const btn = document.createElement('button'); btn.className = 'letter-btn';  
+    btn.innerHTML = `<div class="letter-symbol">${hiero}</div><div class="letter-meaning">${ch}</div>`;  
+    btn.addEventListener('click', ()=> onLetterPicked(ch));  
+    grid.appendChild(btn);  
+  }  
+}  
+  
+function startLevel(index){  
+  if(index < 0) index = 0; if(index >= WORDS.length) index = index % WORDS.length;  
+  wordIndex = index; currentWord = WORDS[wordIndex];  
+  currentSlots = Array.from({length: currentWord.length}, ()=>''); currentIndex = 0;  
+  // Show the actual word (user asked word to be visible instead of dashes)  
+  $('targetWord').innerText = currentWord;  
+  $('letterMessage').innerText = 'اضغط الحروف بالترتيب لتكوين الكلمة';  
+  renderSlots(); renderLetters(); startTimer();  
+}  
+  
+function renderSlots(){ const el = $('slots'); el.innerHTML = ''; currentSlots.forEach((c,i)=>{ const d = document.createElement('div'); d.className = 'slot'; d.innerText = c || ''; el.appendChild(d); }); }  
+function onLetterPicked(letter){ if(!currentWord) return; play($('sndClick')); if(currentIndex >= currentSlots.length){ $('letterMessage').innerText = 'الكلمة مكتملة — اضغط تحقق أو امسح'; return; }  
+  const expected = currentWord[currentIndex];  
+  if(letter === expected){ currentSlots[currentIndex] = letter; currentIndex++; renderSlots(); play($('sndOk')); $('letterMessage').innerText = `✅ وضعت: ${letter}`; if(currentIndex === currentSlots.length){ setTimeout(()=> checkWord(), 250); } }  
+  else { play($('sndFail')); $('letterMessage').innerText = `❌ خطأ — ضغطت ${letter} لكن المطلوب ${expected}. إعادة المحاولة من البداية.`; currentSlots = currentSlots.map(()=> ''); currentIndex = 0; renderSlots(); }  
+}  
+  
+$('clearBtn').addEventListener('click', ()=>{ play($('sndClick')); currentSlots = currentSlots.map(()=> ''); currentIndex = 0; renderSlots(); $('letterMessage').innerText = 'تم المسح'; });  
+  
+$('submitBtn').addEventListener('click', ()=> checkWord());  
+function checkWord(){ const built = currentSlots.join(''); if(built === currentWord){ play($('sndOk')); $('gameMsg').innerText = '🎉 صحيح! +1250 🟡 و +10 🟢'; yellow += 1250; green += 10; completed++; if(yellow > highYellow) highYellow = yellow; level = Math.floor(completed / 2) + 1; transactions.unshift({type:'reward', yellow:1250, green:10, time:new Date().toISOString()}); updateTop(); stopTimer(); setTimeout(()=> { wordIndex = (wordIndex + 1) % WORDS.length; startLevel(wordIndex); }, 900); } else { play($('sndFail')); $('gameMsg').innerText = '❌ غير صحيح أو ناقص — حاول تاني'; } }  
+  
+/* hint */  
+$('hintBtn').addEventListener('click', ()=>{ if(yellow < 5){ alert('رصيدك غير كافٍ (5 🟡)'); return; } yellow -= 5; transactions.unshift({type:'hint', yellow:-5, time:new Date().toISOString()}); for(let i=0;i<currentSlots.length;i++){ if(!currentSlots[i]){ currentSlots[i] = currentWord[i]; break; } } renderSlots(); updateTop(); play($('sndClick')); });  
+  
+$('toHomeBtn').addEventListener('click', ()=>{ stopTimer(); saveCurrentAccountState(); showScreen('startScreen'); play($('sndClick')); });  
+  
+/* timer + big count */  
+function startTimer(){ stopTimer(); timeLeft = TIME_PER_WORD; $('timeLeft').innerText = timeLeft; hideBig(); timerId = setInterval(()=>{ timeLeft--; $('timeLeft').innerText = timeLeft; if(timeLeft <= 10 && timeLeft > 0){ play($('sndUrgent')); showBig(timeLeft); } else { if(timeLeft % 5 === 0) play($('sndTick')); } if(timeLeft <= 0){ stopTimer(); $('gameMsg').innerText = '⛔ انتهى الوقت — تم إعادة المرحلة'; transactions.unshift({type:'timeout', time:new Date().toISOString()}); currentSlots = currentSlots.map(()=> ''); currentIndex = 0; renderSlots(); updateTop(); setTimeout(()=> { startLevel(wordIndex); }, 900); } },1000); }  
+function stopTimer(){ if(timerId) clearInterval(timerId); timerId = null; hideBig(); }  
+function showBig(n){ const ov=$('bigOverlay'), num=$('bigNum'); ov.style.display='flex'; num.classList.remove('big-show'); num.innerText=n; void num.offsetWidth; num.classList.add('big-show'); clearTimeout(bigTimer); bigTimer = setTimeout(()=> { if(timeLeft>0 && timeLeft<=9){} else hideBig(); },700); }  
+function hideBig(){ $('bigOverlay').style.display='none'; }  
+  
+/* ========================= كود سري (مخفي) — Ctrl+Shift+K لفتحه ========================= */  
+document.addEventListener('keydown', (e)=>{ if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'k'){ if(!current){ alert('سجل دخول ثم جرب إدخال الرمز'); return; } const code = prompt('أدخل الرمز السري:'); if(!code) return; if(code.trim() === '123085'){ if(accounts[current].usedPromoA){ alert('تم استخدام هذا الرمز مسبقاً في هذا الحساب.'); return; } green += 10; egpShown += 1000; accounts[current].usedPromoA = true; transactions.unshift({type:'secretCode', green:10, egp:1000, time:new Date().toISOString()}); updateTop(); saveAll(); alert('✅ تم تفعيل الرمز: +10 🟢 و +1000 ج'); } else { alert('❌ الرمز غير صحيح.'); } } });  
+  
+/* ========================= سحب العملة الخضراء ========================= */  
+$('sideWithdrawBtn').addEventListener('click', ()=> openGreenWithdrawModal());  
+$('greenCoinBtn').addEventListener('click', ()=> openGreenWithdrawModal());  
+  
+function openGreenWithdrawModal(){ if(!current){ alert('سجل دخول أولاً'); return; }  
+  const html = `  
+    <h3 style="text-align:right">سحب من العملة الخضراء</h3>  
+    <div style="text-align:right;margin-top:8px">  
+      <div>رصيدك: <strong>${formatNum(green)}</strong> 🟢</div>  
+      <div style="font-weight:900;margin-top:8px">لا يوجد شروط لسحب</div>  
+      <hr>  
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">  
+        <div id="gopt150" class="withdraw-option">150</div>  
+        <div id="gopt430" class="withdraw-option">430</div>  
+        <div id="gopt600" class="withdraw-option">600</div>  
+      </div>  
+      <div style="margin-top:10px">  
+        <label>أو اكتب مبلغ مخصص:</label>  
+        <input id="gAmount" type="number" placeholder="المبلغ بالجنيه (الحد الأدنى 150)" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px" />  
+      </div>  
+      <div style="margin-top:8px">  
+        <label>اختر وسيلة السحب:</label>  
+        <select id="gMethod" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px">  
+          <option value="">اختر الوسيلة</option>  
+          <option value="vodafone">Vodafone Cash (ابدأ بـ 010)</option>  
+          <option value="paypal">PayPal (Gmail)</option>  
+          <option value="payeer">Payeer (ID)</option>  
+        </select>  
+      </div>  
+      <div style="margin-top:8px">  
+        <label>الرقم / البريد / الـ ID:</label>  
+        <input id="gNumber" placeholder="مثال: 01012345678 أو example@gmail.com أو PAYEER_ID" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px" />  
+      </div>  
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">  
+        <button class="btn secondary" onclick="closeModal()">إلغاء</button>  
+        <button class="btn" id="gDoWithdraw">سحب</button>  
+      </div>  
+    </div>  
+  `;  
+  showModal(html);  
+  
+  let selected = null;  
+  const setActive = (id) => { ['gopt150','gopt430','gopt600'].forEach(x => { const el = document.getElementById(x); if(el) el.classList.remove('active'); }); if(id) { document.getElementById(id).classList.add('active'); } selected = id; };  
+  document.getElementById('gopt150').addEventListener('click', ()=> { setActive('gopt150'); $('gAmount').value = 150; });  
+  document.getElementById('gopt430').addEventListener('click', ()=> { setActive('gopt430'); $('gAmount').value = 430; });  
+  document.getElementById('gopt600').addEventListener('click', ()=> { setActive('gopt600'); $('gAmount').value = 600; });  
+  
+  document.getElementById('gDoWithdraw').addEventListener('click', ()=> {  
+    const amt = parseFloat($('gAmount').value);  
+    const method = $('gMethod').value;  
+    const number = $('gNumber').value.trim();  
+    if(!amt || amt < 150){ alert('الحد الأدنى للسحب هو 150'); return; }  
+    if(amt > green){ alert('رصيدك من العملة الخضراء غير كافٍ'); return; }  
+    if(!method){ alert('اختر وسيلة السحب'); return; }  
+    if(method === 'vodafone' && !number.startsWith('010')){ alert('لـ Vodafone يجب أن يبدأ الرقم بـ 010'); return; }  
+    if(method === 'paypal' && !number.endsWith('@gmail.com')){ alert('لـ PayPal استخدم Gmail'); return; }  
+    const confirmHtml = `  
+      <h3 style="text-align:right">تأكيد السحب</h3>  
+      <div style="text-align:right;margin-top:8px">  
+        <div>المبلغ: <strong>${amt} ج</strong></div>  
+        <div style="margin-top:6px">الوسيلة: <strong>${method}</strong></div>  
+        <div style="margin-top:12px;padding:12px;border-radius:8px;background:#fffbe6;border:1px solid #fff0b3">  
+          <div style="font-weight:800">✅ قد وصل</div>  
+          <p style="margin-top:8px">اضغط "يسعدني القبول" لتأكيد تسجيل السحب. بعد ذلك ستعود إلى الصفحة الرئيسية.</p>  
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">  
+            <button class="btn secondary" onclick="closeModal()">إلغاء</button>  
+            <button class="btn" id="finalAccept">يسعدني القبول</button>  
+          </div>  
+        </div>  
+      </div>  
+    `;  
+    showModal(confirmHtml);  
+    document.getElementById('finalAccept').addEventListener('click', ()=>{  
+      green -= amt;  
+      transactions.unshift({type:'withdraw', amount:amt, method, number, time:new Date().toISOString()});  
+      egpShown += amt;  
+      saveCurrentAccountState(); updateTop(); closeModal(); alert('✅ تم تأكيد السحب وتسجيل المعاملة.'); showScreen('startScreen');  
+    }, {once:true});  
+  }, {once:true});  
+}  
+  
+/* ========================= سحب العملة الصفراء (نظام تحويل) ========================= */  
+$('yellowCoinBtn').addEventListener('click', ()=> openYellowWithdrawModal());  
+  
+function openYellowWithdrawModal(){ if(!current){ alert('سجل دخول أولاً'); return; }  
+  const html = `  
+    <h3 style="text-align:right">سحب من العملة الصفراء</h3>  
+    <div style="text-align:right;margin-top:8px">  
+      <div>رصيدك: <strong>${formatNum(yellow)}</strong> 🟡</div>  
+      <div style="font-weight:900;margin-top:8px">نسبة التحويل: 5000 🟡 = 5 ج => 1 ج = 1000 🟡</div>  
+      <hr>  
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">  
+        <div id="yopt150" class="withdraw-option">150 ج</div>  
+        <div id="yopt430" class="withdraw-option">430 ج</div>  
+        <div id="yopt600" class="withdraw-option">600 ج</div>  
+      </div>  
+      <div style="margin-top:10px">  
+        <label>أو اكتب مبلغ مخصص (جنيه):</label>  
+        <input id="yAmountEGP" type="number" placeholder="المبلغ بالجنيه (الحد الأدنى 150)" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px" />  
+      </div>  
+      <div style="margin-top:8px">  
+        <label>اختر وسيلة السحب:</label>  
+        <select id="yMethod" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px">  
+          <option value="">اختر الوسيلة</option>  
+          <option value="vodafone">Vodafone Cash (ابدأ بـ 010)</option>  
+          <option value="paypal">PayPal (Gmail)</option>  
+          <option value="payeer">Payeer (ID)</option>  
+        </select>  
+      </div>  
+      <div style="margin-top:8px">  
+        <label>الرقم / البريد / الـ ID:</label>  
+        <input id="yNumber" placeholder="مثال: 01012345678 أو example@gmail.com أو PAYEER_ID" style="width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;margin-top:6px" />  
+      </div>  
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">  
+        <button class="btn secondary" onclick="closeModal()">إلغاء</button>  
+        <button class="btn" id="yDoWithdraw">سحب</button>  
+      </div>  
+    </div>  
+  `;  
+  showModal(html);  
+  
+  const setAct = (id) => { ['yopt150','yopt430','yopt600'].forEach(x => { const el = document.getElementById(x); if(el) el.classList.remove('active'); }); if(id) document.getElementById(id).classList.add('active'); };  
+  document.getElementById('yopt150').addEventListener('click', ()=> { setAct('yopt150'); $('yAmountEGP').value = 150; });  
+  document.getElementById('yopt430').addEventListener('click', ()=> { setAct('yopt430'); $('yAmountEGP').value = 430; });  
+  document.getElementById('yopt600').addEventListener('click', ()=> { setAct('yopt600'); $('yAmountEGP').value = 600; });  
+  
+  document.getElementById('yDoWithdraw').addEventListener('click', ()=>{  
+    const amtEGP = parseFloat($('yAmountEGP').value);  
+    const method = $('yMethod').value;  
+    const number = $('yNumber').value.trim();  
+    if(!amtEGP || amtEGP < 150){ alert('الحد الأدنى للسحب هو 150 ج'); return; }  
+    const requiredYellow = Math.ceil(amtEGP * YELLOW_PER_EGP); // 1 ج = 1000 🟡  
+    if(requiredYellow > yellow){ alert(`رصيدك غير كافٍ. مطلوب ${formatNum(requiredYellow)} 🟡 لتحويل ${amtEGP} ج`); return; }  
+    if(!method){ alert('اختر وسيلة السحب'); return; }  
+    if(method === 'vodafone' && !number.startsWith('010')){ alert('لـ Vodafone يجب أن يبدأ الرقم بـ 010'); return; }  
+    if(method === 'paypal' && !number.endsWith('@gmail.com')){ alert('لـ PayPal استخدم Gmail'); return; }  
+    const confirmHtml = `  
+      <h3 style="text-align:right">تأكيد سحب من العملة الصفراء</h3>  
+      <div style="text-align:right;margin-top:8px">  
+        <div>المطلوب: <strong>${amtEGP} ج</strong> — سيتم خصم <strong>${formatNum(requiredYellow)}</strong> 🟡</div>  
+        <div style="margin-top:12px;padding:12px;border-radius:8px;background:#fffbe6;border:1px solid #fff0b3">  
+          <div style="font-weight:800">✅ تأكيد</div>  
+          <p style="margin-top:8px">اضغط "يسعدني القبول" لتأكيد تسجيل السحب.</p>  
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">  
+            <button class="btn secondary" onclick="closeModal()">إلغاء</button>  
+            <button class="btn" id="finalAcceptY">يسعدني القبول</button>  
+          </div>  
+        </div>  
+      </div>  
+    `;  
+    showModal(confirmHtml);  
+    document.getElementById('finalAcceptY').addEventListener('click', ()=>{  
+      yellow -= requiredYellow;  
+      transactions.unshift({type:'withdraw_yellow', amountEGP:amtEGP, yellowDeducted:requiredYellow, method, number, time:new Date().toISOString()});  
+      egpShown += amtEGP;  
+      saveCurrentAccountState(); updateTop(); closeModal(); alert('✅ تم تأكيد سحب العملة الصفراء وتسجيل المعاملة.'); showScreen('startScreen');  
+    }, {once:true});  
+  
+  }, {once:true});  
+}  
+  
+/* ========================= promo small (B) يظهر عند level>=10 ويمنح 150 🟢 مرة واحدة */  
+function checkPromoSmall(){  
+  const ps = $('promoSmall');  
+  if(level >= 10 && current && !accounts[current].usedPromoB){ ps.style.display = 'block'; ps.classList.add('pulse'); ps.innerHTML = `<img src="https://i.ibb.co/gZ4k7Ysp/1759348912189.webp" alt="مكافأة"/>`; }  
+  else { ps.style.display = 'none'; ps.classList.remove('pulse'); }  
+}  
+$('promoSmall').addEventListener('click', ()=>{  
+  if(!current) { alert('سجل دخول لتفعيل المكافأة'); return; }  
+  const fbLink = 'https://www.facebook.com/yasser.ebrahim.262118';  
+  const html = `  
+    <h3 style="text-align:right">مكافأة مستوى ${level}</h3>  
+    <div style="text-align:right;margin-top:8px">  
+      <p>إذا أرسلت طلب صداقة عبر الصفحة سيتم إضافة <strong>150 🟢</strong> إلى حسابك (مرة واحدة فقط).</p>  
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">  
+        <button class="btn secondary" onclick="closeModal()">إلغاء</button>  
+        <button class="btn" id="sendFriend">أرسل طلب صداقة</button>  
+      </div>  
+    </div>  
+  `;  
+  showModal(html);  
+  document.getElementById('sendFriend').addEventListener('click', ()=>{  
+    green += 150; accounts[current].usedPromoB = true; transactions.unshift({type:'promoB', green:150, time:new Date().toISOString()}); saveAll(); updateTop(); closeModal(); window.open(fbLink, '_blank'); alert('✅ تمت إضافة 150 🟢 وفتح صفحة الصداقة.'); checkPromoSmall();  
+  }, {once:true});  
+});  
+  
+/* ========================= سجل المعاملات (عرض) ========================= */  
+function showTransactions(){  
+  let html = `<h3 style="text-align:right">سجل المعاملات</h3><div style="max-height:420px;overflow:auto;margin-top:8px">`;  
+  if(transactions.length === 0) html += `<div style="padding:12px;color:var(--muted)">لا توجد معاملات بعد.</div>`;  
+  else transactions.forEach(t=>{  
+    const when = new Date(t.time).toLocaleString();  
+    if(t.type === 'reward') html += `<div style="padding:10px;border-radius:8px;background:#f6fff6;margin-bottom:8px;border:1px solid #e6ffe6">+${t.yellow||0} 🟡 , +${t.green||0} 🟢 — ${when}</div>`;  
+    else if(t.type === 'withdraw') html += `<div style="padding:10px;border-radius:8px;background:#fff6f6;margin-bottom:8px;border:1px solid #ffdcdc">سحب ${t.amount} ج — ${t.method} — ${when}</div>`;  
+    else if(t.type === 'promoA') html += `<div style="padding:10px;border-radius:8px;background:#f6f6ff;margin-bottom:8px;border:1px solid #e6e6ff">رمز خاص — +${t.green||0} 🟢 — ${when}</div>`;  
+    else if(t.type === 'withdraw_yellow') html += `<div style="padding:10px;border-radius:8px;background:#fffaf6;margin-bottom:8px;border:1px solid #fff0d9">سحب من الصفراء ${t.amountEGP} ج — خصم ${formatNum(t.yellowDeducted)} 🟡 — ${when}</div>`;  
+    else if(t.type === 'secretCode') html += `<div style="padding:10px;border-radius:8px;background:#f0fff6;margin-bottom:8px;border:1px solid #e6ffea">رمز سري — +${t.green||0} 🟢 , +${t.egp||0} ج — ${when}</div>`;  
+    else html += `<div style="padding:10px;border-radius:8px;background:#fafafa;margin-bottom:8px;border:1px solid #eee">نوع: ${t.type} — ${when}</div>`;  
+  });  
+  html += `</div><div style="text-align:left;margin-top:12px"><button class="btn secondary" onclick="closeModal()">خروج</button></div>`;  
+  showModal(html);  
+}  
+$('yellowCoinBtn').addEventListener('dblclick', showTransactions);  
+$('greenCoinBtn').addEventListener('dblclick', showTransactions);  
+  
+window.addEventListener('beforeunload', ()=> { saveCurrentAccountState(); saveAll(); });  
+  
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=> s.classList.remove('active')); $(id).classList.add('active'); }  
+function showModal(html){ $('modalCard').innerHTML = html; $('modal').style.display = 'flex'; $('modal').setAttribute('aria-hidden', 'false'); }  
+function closeModal(){ $('modal').style.display = 'none'; $('modal').setAttribute('aria-hidden', 'true'); }  
+  
+function init(){ renderLetters(); if(current && accounts[current]){ const a = accounts[current]; yellow = a.yellow||0; green = a.green||0; egpShown = a.egpShown||0; transactions = a.transactions||[]; level = a.level||1; highYellow = a.highYellow||0; wordIndex = a.wordIndex||0; completed = a.completed||0; updateTop(); showScreen('startScreen'); } else { showScreen('loginScreen'); }  
+  if(Object.keys(accounts).length === 0){ accounts['demo@gmail.com'] = { name:'ابراهيم', email:'demo@gmail.com', pin:'1234', yellow:0, green:0, egpShown:0, transactions:[], level:1, highYellow:0, wordIndex:0, completed:0, usedPromoA:false, usedPromoB:false }; saveAll(); renderAccountsCount(); }  
+  checkPromoSmall(); updateTop(); }  
+init();  
+  
+$('startBtn').addEventListener('click', ()=>{ if(!current){ alert('سجل دخول أولاً'); return; } startLevel(wordIndex); showScreen('gameScreen'); });  
+  
+$('sideImage').addEventListener('click', ()=>{ alert('الرمز مخفي — اضغط Ctrl+Shift+K'); });  
+  
+function formatNum(n){ return (Number(n)||0).toLocaleString('en-US'); }  
+  
+/* update UI frequently */  
+setInterval(()=>{ updateTop(); checkPromoSmall(); }, 2000);  
+  
+</script></body>  </html>
